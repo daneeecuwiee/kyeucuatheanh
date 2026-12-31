@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Kỷ Yếu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #d87093;
+      --primary-dark: #b54e71;
+      --primary-light: #f8d7e3;
+      --bg-page: #fdf2f6;
+      --bg-card: #ffffff;
+      --envelope-back: #e695b0;
+      --envelope-flap: #eda7be;
+      --envelope-front: #f4bdd0;
+      --wax-seal: #b83b5e;
+      --book-cover: #8c2d4a;
+      --book-spine: #5e1b30;
+      --book-page: #fffaf5;
+      --text-main: #3d242c;
+      --text-muted: #7a5863;
+      --gold: #d4af37;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.8s ease;
+    }
+
+    /* Nút Admin ẩn góc phải trên */
+    .admin-trigger {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 9999;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: opacity 0.3s, transform 0.2s;
+      font-size: 14px;
+    }
+    .admin-trigger:hover {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    /* Nút nhạc nền */
+    .music-toggle {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 9998;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      border: 1px solid var(--primary-light);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--primary-dark);
+      font-size: 16px;
+    }
+    .music-toggle.visible {
+      display: flex;
+    }
+    .music-toggle.playing {
+      animation: spinSlow 6s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==================== MÀN 1: NHẬP TÊN ==================== */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      position: relative;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeInScreen 0.7s ease forwards;
+    }
+    @keyframes fadeInScreen {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--primary-light);
+      border-radius: 24px;
+      padding: 36px 28px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    }
+    .intro-badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .intro-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .intro-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary-light);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      text-align: center;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .name-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(216, 112, 147, 0.15);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(181, 78, 113, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(181, 78, 113, 0.38);
+    }
+
+    /* Hiệu ứng chuyển tiếp lấp lánh sau khi nhập tên */
+    .sparkle-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: radial-gradient(circle at center, #fff 0%, var(--primary-light) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .sparkle-transition.show {
+      opacity: 1;
+    }
+    .sparkle-text {
+      font-family: 'Great Vibes', cursive;
+      font-size: 38px;
+      color: var(--primary-dark);
+      transform: scale(0.9);
+      transition: transform 1s ease;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .sparkle-transition.show .sparkle-text {
+      transform: scale(1.05);
+    }
+
+    /* ==================== MÀN 2: SỔ KỶ YẾU 3D (LẬT 3 LẦN) ==================== */
+    .book-stage {
+      perspective: 1800px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 420px;
+    }
+    .book-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+      animation: pulseHint 2s infinite;
+    }
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    .book {
+      position: relative;
+      width: 300px;
+      height: 410px;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    @media (min-width: 480px) {
+      .book {
+        width: 340px;
+        height: 460px;
+      }
+    }
+
+    /* Gáy sổ & Bìa sau */
+    .book-back {
+      position: absolute;
+      inset: 0;
+      background: var(--book-cover);
+      border-radius: 6px 16px 16px 6px;
+      box-shadow: 0 24px 45px rgba(0, 0, 0, 0.25), inset 10px 0 18px rgba(0,0,0,0.35);
+      transform: translateZ(-8px);
+    }
+
+    /* Các lá trang lật 3D */
+    .leaf {
+      position: absolute;
+      inset: 4px 6px 4px 10px;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(0.645, 0.045, 0.355, 1);
+      border-radius: 4px 14px 14px 4px;
+    }
+
+    /* Bìa trước là leaf-0 */
+    .leaf.cover-leaf {
+      inset: 0;
+      border-radius: 6px 16px 16px 6px;
+    }
+
+    .page-front, .page-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: inherit;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 22px 20px;
+    }
+
+    .page-front {
+      background: var(--book-page);
+      box-shadow: inset 12px 0 20px rgba(0,0,0,0.06), 2px 0 8px rgba(0,0,0,0.08);
+    }
+
+    .page-back {
+      background: #fdf6ee;
+      transform: rotateY(180deg);
+      box-shadow: inset -12px 0 20px rgba(0,0,0,0.06);
+    }
+
+    /* Thiết kế bìa sổ */
+    .cover-front {
+      background: linear-gradient(145deg, var(--book-cover), var(--book-spine));
+      color: #fbe8d3;
+      border: 2px solid rgba(212, 175, 55, 0.45);
+      box-shadow: inset 14px 0 22px rgba(0,0,0,0.4), 6px 12px 28px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+    .cover-frame {
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .cover-year {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      color: #fff5e6;
+    }
+    .cover-subtitle {
+      font-family: 'Great Vibes', cursive;
+      font-size: 26px;
+      color: var(--gold);
+    }
+
+    /* Nội dung bên trong từng trang sổ */
+    .page-photo-wrap {
+      width: 100%;
+      height: 56%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      margin-bottom: 16px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+    }
+    .page-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .page-caption {
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.7s ease 0.55s, transform 0.7s ease 0.55s;
+    }
+    .page-caption h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+    .page-caption p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text-main);
+      font-style: italic;
+    }
+
+    /* Hiệu ứng hiện nội dung khi trang đang mở */
+    .leaf.active-view .page-photo-wrap,
+    .leaf.active-view .page-caption,
+    .book-inside-last.active-view .page-photo-wrap,
+    .book-inside-last.active-view .page-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .leaf.flipped {
+      transform: rotateY(-172deg);
+    }
+
+    /* ==================== MÀN 3: BÀN LƯU NIỆM & PHONG THƯ ==================== */
+    .desk-scene {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Các tấm ảnh polaroid trang trí trên bàn */
+    .polaroid {
+      position: absolute;
+      width: 104px;
+      background: #fff;
+      padding: 6px 6px 18px 6px;
+      border-radius: 4px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      transition: transform 0.5s ease;
+      z-index: 1;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+    }
+    .polaroid span {
+      display: block;
+      font-family: 'Dancing Script', cursive;
+      font-size: 12px;
+      text-align: center;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .p-1 { top: 4%; left: 2%; transform: rotate(-11deg); animation: floatSlow1 5s ease-in-out infinite; }
+    .p-2 { top: 3%; right: 2%; transform: rotate(9deg); animation: floatSlow2 6s ease-in-out infinite; }
+    .p-3 { bottom: 6%; left: 3%; transform: rotate(7deg); animation: floatSlow2 5.5s ease-in-out infinite; }
+    .p-4 { bottom: 5%; right: 3%; transform: rotate(-9deg); animation: floatSlow1 6.5s ease-in-out infinite; }
+
+    @keyframes floatSlow1 {
+      0%, 100% { transform: rotate(-10deg) translateY(0); }
+      50% { transform: rotate(-7deg) translateY(-6px); }
+    }
+    @keyframes floatSlow2 {
+      0%, 100% { transform: rotate(8deg) translateY(0); }
+      50% { transform: rotate(11deg) translateY(-6px); }
+    }
+
+    /* Phong thư 3D mở chậm rãi chuẩn video */
+    .envelope-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.3s ease;
+    }
+    .envelope-container.zoom-out {
+      transform: scale(1.18) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      background: var(--envelope-back);
+      border-radius: 10px;
+      box-shadow: 0 22px 45px rgba(181, 78, 113, 0.25);
+      perspective: 1200px;
+    }
+    @media (min-width: 440px) {
+      .envelope-wrapper {
+        width: 330px;
+        height: 215px;
+      }
+    }
+
+    /* Thiệp mời trượt lên từ bên trong phong thư */
+    .letter-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      height: 175px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--primary-light);
+      /* Trượt lên chậm rãi trong 1.85s sau khi nắp mở */
+      transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.95s, box-shadow 1.5s ease 0.95s;
+    }
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-135px);
+      box-shadow: 0 16px 35px rgba(0,0,0,0.18);
+    }
+    .letter-preview-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      margin-bottom: 6px;
+    }
+    .letter-preview-sub {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+    .letter-preview-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: 26px;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Túi phong thư phía trước */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .envelope-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--envelope-front) 50%, transparent 50%);
+      clip-path: polygon(0 0, 52% 55%, 0 100%);
+    }
+    .envelope-pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, var(--envelope-front) 50%, transparent 50%);
+      clip-path: polygon(100% 0, 48% 55%, 100% 100%);
+    }
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 0 0 10px 10px;
+      pointer-events: none;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+    }
+
+    /* Nắp phong thư mở chậm 1.55s */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 118px;
+      background: var(--primary);
+      clip-path: polygon(0 0, 50% 96%, 100% 0);
+      transform-origin: top center;
+      z-index: 5;
+      border-radius: 10px 10px 0 0;
+      transition: transform 1.55s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.75s;
+    }
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Dấu sáp trái tim */
+    .wax-seal {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--primary), var(--wax-seal));
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28), inset 0 2px 4px rgba(255,255,255,0.35);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    .envelope-tap-hint {
+      margin-top: 22px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--primary-dark);
+      background: rgba(255,255,255,0.85);
+      padding: 8px 18px;
+      border-radius: 99px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      animation: pulseHint 2s infinite;
+    }
+
+    /* ==================== MÀN 4: THIỆP MỜI DỌC LẤP LÁNH (CHUẨN VIDEO) ==================== */
+    .invitation-screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-page) 0%, #ffffff 45%, var(--bg-page) 100%);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+    .invitation-screen.active {
+      display: block;
+      animation: revealInvitation 1.2s ease forwards;
+    }
+    @keyframes revealInvitation {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hiệu ứng sao vàng & cánh hoa rơi nền */
+    #sparkleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .inv-container {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 28px 18px;
+    }
+
+    .inv-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      border: 1px solid var(--primary-light);
+      box-shadow: 0 16px 42px rgba(181, 78, 113, 0.1);
+      padding: 28px 20px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    /* Khung ảnh đại diện tròn + ruy băng tên */
+    .hero-top-tag {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .hero-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 40px;
+      color: var(--primary-dark);
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .avatar-ring {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--gold), var(--primary), var(--primary-light));
+      box-shadow: 0 12px 30px rgba(181, 78, 113, 0.22);
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+    }
+    .ribbon-name {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 8px 26px;
+      border-radius: 99px;
+      box-shadow: 0 8px 20px rgba(181, 78, 113, 0.28);
+      margin-top: -28px;
+      position: relative;
+      z-index: 3;
+    }
+    .hero-class {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* Lời ngỏ cá nhân hóa */
+    .greeting-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--primary-light);
+    }
+    .greeting-to {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .greeting-guest {
+      font-family: 'Great Vibes', cursive;
+      font-size: 34px;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+    .greeting-msg {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    /* Tấm thiệp tự design của bạn + tên đè lên ảnh */
+    .section-heading {
+      font-family: 'Great Vibes', cursive;
+      font-size: 34px;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    .section-sub {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .custom-design-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.14);
+      border: 3px solid #fff;
+    }
+    .custom-design-frame img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .overlay-guest-box {
+      position: absolute;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 86%;
+      text-align: center;
+      pointer-events: none;
+    }
+    .overlay-prefix {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    .overlay-guest-name {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(255,255,255,0.85);
+    }
+
+    /* Thông tin ngày giờ & Đồng hồ đếm ngược */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+    .info-pill {
+      background: var(--bg-page);
+      border: 1px solid var(--primary-light);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .info-pill-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .info-pill-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .countdown-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .cd-box {
+      background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 4px;
+      box-shadow: 0 6px 16px rgba(181, 78, 113, 0.22);
+    }
+    .cd-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      display: block;
+    }
+    .cd-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
+
+    /* Timeline lịch trình */
+    .timeline {
+      text-align: left;
+      position: relative;
+      padding-left: 22px;
+      border-left: 2px solid var(--primary-light);
+      margin: 10px 8px;
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .tl-item:last-child {
+      margin-bottom: 0;
+    }
+    .tl-dot {
+      position: absolute;
+      left: -29px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .tl-time {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .tl-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 2px 0;
+    }
+    .tl-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Album 8 ảnh kỷ niệm (có zoom khi chạm) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .gallery-item {
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      cursor: pointer;
+      position: relative;
+    }
+    .gallery-item:nth-child(1),
+    .gallery-item:nth-child(6) {
+      grid-column: span 2;
+      aspect-ratio: 16 / 10;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img {
+      transform: scale(1.06);
+    }
+
+    /* Bản đồ & Liên hệ */
+    .map-frame {
+      width: 100%;
+      height: 210px;
+      border: 0;
+      border-radius: 16px;
+      margin: 12px 0;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .contact-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-outline:hover {
+      background: var(--primary-light);
+    }
+
+    /* Form RSVP xác nhận tham dự */
+    .rsvp-choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rsvp-radio {
+      display: none;
+    }
+    .rsvp-label {
+      padding: 13px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary-light);
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s;
+      color: var(--text-main);
+    }
+    .rsvp-radio:checked + .rsvp-label {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 8px 18px rgba(181, 78, 113, 0.25);
+    }
+    .rsvp-textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1.5px solid var(--primary-light);
+      padding: 12px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13.5px;
+      resize: vertical;
+      min-height: 82px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .rsvp-textarea:focus {
+      border-color: var(--primary);
+    }
+    .rsvp-success {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* Lightbox phóng to ảnh */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 88vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    /* Modal Admin Dashboard riêng tư */
+    .admin-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .admin-modal.open {
+      display: flex;
+    }
+    .admin-box {
+      background: #fff;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 12px;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .stat-card {
+      background: var(--bg-page);
+      padding: 12px 8px;
+      border-radius: 12px;
+    }
+    .stat-card b {
+      font-size: 20px;
+      color: var(--primary-dark);
+      display: block;
+    }
+    .guest-row {
+      padding: 12px;
+      border: 1px solid #f0e4e8;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .badge-yes {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-no {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nút mở Dashboard riêng tư của chủ thiệp -->
+  <button class="admin-trigger" id="adminBtn" title="Quản lý khách mời">🔒</button>
+
+  <!-- Nút bật/tắt nhạc nền -->
+  <button class="music-toggle" id="musicBtn" title="Bật/Tắt nhạc">🎵</button>
+
+  <!-- Hiệu ứng chuyển cảnh lấp lánh sau khi nhập tên -->
+  <div class="sparkle-transition" id="sparkleTransition">
+    <div class="sparkle-text" id="sparkleGreeting">Chào mừng bạn...</div>
+  </div>
+
+  <!-- ==================== MÀN 1: NHẬP TÊN KHÁCH MỜI ==================== -->
+  <section class="screen active" id="screenName">
+    <div class="intro-card">
+      <div class="intro-badge">Graduation Invitation</div>
+      <h1 class="intro-title">Thiệp Mời Kỷ Yếu</h1>
+      <p class="intro-sub">Nhập tên của bạn để mở cuốn sổ lưu bút và nhận tấm thiệp mời dành riêng cho bạn nhé!</p>
+      <input type="text" id="guestNameInput" class="name-input" placeholder="Mọi người nhập nêm ở hia nhé:v" maxlength="40" />
+      <button class="btn-primary" id="startBtn">Mở Kỷ Niệm ✨</button>
+    </div>
+  </section>
+
+  <!-- ==================== MÀN 2: SỔ KỶ YẾU 3D (LẬT 3 LẦN) ==================== -->
+  <section class="screen" id="screenBook">
+    <div class="book-stage">
+      <div class="book-hint" id="bookHint">Chạm vào trang sổ để lật tiếp (1/3)</div>
+      <div class="book" id="yearbook">
+        <div class="book-back"></div>
+
+        <!-- Trang cuối nằm cố định trên bìa sau (hiển thị sau lần lật thứ 3) -->
+        <div class="leaf book-inside-last" id="page3Content" style="z-index: 1;">
+          <div class="page-front">
+            <div class="page-photo-wrap">
+              <img id="bookImg3" src="" alt="Ảnh kỷ yếu 3" />
+            </div>
+            <div class="page-caption">
+              <h3 id="bookTitle3"></h3>
+              <p id="bookText3"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lá trang 2 (lật lần 3 để lộ trang 3) -->
+        <div class="leaf" id="leaf2" style="z-index: 2;">
+          <div class="page-front">
+            <div class="page-photo-wrap">
+              <img id="bookImg2" src="" alt="Ảnh kỷ yếu 2" />
+            </div>
+            <div class="page-caption">
+              <h3 id="bookTitle2"></h3>
+              <p id="bookText2"></p>
+            </div>
+          </div>
+          <div class="page-back"></div>
+        </div>
+
+        <!-- Lá trang 1 (lật lần 2 để lộ trang 2) -->
+        <div class="leaf" id="leaf1" style="z-index: 3;">
+          <div class="page-front">
+            <div class="page-photo-wrap">
+              <img id="bookImg1" src="" alt="Ảnh kỷ yếu 1" />
+            </div>
+            <div class="page-caption">
+              <h3 id="bookTitle1"></h3>
+              <p id="bookText1"></p>
+            </div>
+          </div>
+          <div class="page-back"></div>
+        </div>
+
+        <!-- Bìa trước (lật lần 1 để mở sổ) -->
+        <div class="leaf cover-leaf" id="leaf0" style="z-index: 4;">
+          <div class="page-front cover-front">
+            <div class="cover-frame">
+              <div class="cover-year" id="coverYear">YEARBOOK 2026</div>
+              <div class="cover-title" id="coverTitle">THANH XUÂN<br/>CỦA CHÚNG TA</div>
+              <div class="cover-subtitle" id="coverSub">Kỷ yếu 12</div>
+            </div>
+          </div>
+          <div class="page-back"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MÀN 3: BÀN LƯU NIỆM & PHONG THƯ ==================== -->
+  <section class="screen" id="screenDesk">
+    <div class="desk-scene">
+      <!-- 4 tấm ảnh polaroid trang trí xung quanh bàn -->
+      <div class="polaroid p-1"><img id="deskImg1" src="" alt="Kỷ niệm 1" /><span id="deskCap1">Thanh xuân</span></div>
+      <div class="polaroid p-2"><img id="deskImg2" src="" alt="Kỷ niệm 2" /><span id="deskCap2">Nụ cười</span></div>
+      <div class="polaroid p-3"><img id="deskImg3" src="" alt="Kỷ niệm 3" /><span id="deskCap3">Bạn bè</span></div>
+      <div class="polaroid p-4"><img id="deskImg4" src="" alt="Kỷ niệm 4" /><span id="deskCap4">Lưu giữ</span></div>
+
+      <!-- Phong thư 3D ở giữa -->
+      <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope-wrapper" id="envelopeWrapper">
+          <div class="envelope-flap"></div>
+          <div class="letter-preview">
+            <img id="previewAvatar" class="letter-preview-avatar" src="" alt="Avatar" />
+            <div class="letter-preview-sub">Trân trọng kính mời</div>
+            <div class="letter-preview-name" id="previewGuestName">Bạn thân mến</div>
+          </div>
+          <div class="envelope-pocket"></div>
+          <div class="envelope-bottom"></div>
+          <div class="wax-seal">❤</div>
+        </div>
+        <div class="envelope-tap-hint" id="envelopeHint">Chạm vào phong thư để mở thiệp 💌</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MÀN 4: THIỆP MỜI DỌC LẤP LÁNH ==================== -->
+  <main class="invitation-screen" id="screenInvitation">
+    <canvas id="sparkleCanvas"></canvas>
+
+    <div class="inv-container">
+      <!-- Khối 1: Ảnh tròn & Lời ngỏ -->
+      <div class="inv-card">
+        <div class="hero-top-tag">SAVE THE DATE</div>
+        <div class="hero-script">Lễ Chụp Ảnh Kỷ Yếu</div>
+
+        <div class="avatar-ring">
+          <img id="heroAvatarImg" src="" alt="Ảnh nhân vật chính" />
+        </div>
+        <div class="ribbon-name" id="hostNameDisplay">Nguyễn Thế Anh</div>
+        <div class="hero-class" id="hostClassDisplay">Lớp 12A3 • Niên khóa 2024 - 2027</div>
+
+        <div class="greeting-box">
+          <div class="greeting-to">Trân trọng kính mời</div>
+          <div class="greeting-guest" id="invGuestName">Bạn thân mến</div>
+          <p class="greeting-msg" id="invOpeningMessage"></p>
+        </div>
+      </div>
+
+      <!-- Khối 2: Tấm thiệp tự design của bạn + Tên đè lên ảnh -->
+      <div class="inv-card">
+        <div class="section-heading">Thiệp Mời Chính Thức</div>
+        <div class="section-sub">Dành riêng cho bạn</div>
+
+        <div class="custom-design-frame">
+          <img id="customCardImg" src="" alt="Thiệp mời thiết kế" />
+          <div class="overlay-guest-box" id="overlayGuestBox">
+            <div class="overlay-prefix" id="overlayPrefix"></div>
+            <div class="overlay-guest-name" id="overlayGuestName"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khối 3: Thời gian & Đếm ngược -->
+      <div class="inv-card">
+        <div class="section-heading">Thời Gian & Địa Điểm</div>
+        <div class="section-sub">Đừng bỏ lỡ khoảnh khắc này nhé</div>
+
+        <div class="info-grid">
+          <div class="info-pill">
+            <div class="info-pill-label">Thời gian tổ chức</div>
+            <div class="info-pill-val" id="eventDateText"></div>
+          </div>
+          <div class="info-pill">
+            <div class="info-pill-label">Địa điểm</div>
+            <div class="info-pill-val" id="eventLocationText"></div>
+          </div>
+          <div class="info-pill">
+            <div class="info-pill-val" id="eventDresscodeText"></div>
+          </div>
+        </div>
+
+        <div class="countdown-row">
+          <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">Ngày</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">Giờ</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">Phút</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">Giây</span></div>
+        </div>
+      </div>
+
+      <!-- Khối 4: Lịch trình buổi chụp -->
+      <div class="inv-card">
+        <div class="section-heading">Lịch Trình Dự Kiến</div>
+        <div class="section-sub">Timeline buổi chụp kỷ yếu</div>
+        <div class="timeline" id="timelineContainer"></div>
+      </div>
+
+      <!-- Khối 5: Album 8 ảnh kỷ niệm -->
+      <div class="inv-card">
+        <div class="section-heading">Khoảnh Khắc Đẹp</div>
+        <div class="section-sub">Chạm vào ảnh để phóng to</div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+
+      <!-- Khối 6: Bản đồ & Liên hệ -->
+      <div class="inv-card">
+        <div class="section-heading">Bản Đồ & Liên Hệ</div>
+        <div class="section-sub">Hướng dẫn di chuyển</div>
+        <iframe id="googleMapFrame" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="contact-actions">
+          <a id="phoneLink" href="#" class="btn-outline">📞 Gọi điện</a>
+          <a id="zaloOrFbLink" href="#" target="_blank" class="btn-outline">💬 Nhắn tin</a>
+        </div>
+      </div>
+
+      <!-- Khối 7: Xác nhận tham dự (RSVP) -->
+      <div class="inv-card">
+        <div class="section-heading">Xác Nhận Tham Dự</div>
+        <div class="section-sub">Phản hồi của bạn sẽ được gửi riêng cho mình</div>
+
+        <form id="rsvpForm">
+          <div class="rsvp-choice-row">
+            <div>
+              <input type="radio" name="attend" id="attendYes" value="Tham dự" class="rsvp-radio" checked />
+              <label for="attendYes" class="rsvp-label" style="display:block;">Mình chắc chắn đến 🎉</label>
+            </div>
+            <div>
+              <input type="radio" name="attend" id="attendNo" value="Tiếc quá, mình bận" class="rsvp-radio" />
+              <label for="attendNo" class="rsvp-label" style="display:block;">Tiếc quá, mình bận 🥺</label>
+            </div>
+          </div>
+
+          <textarea id="rsvpWish" class="rsvp-textarea" placeholder="Gửi đôi lời chúc hoặc nhắn nhủ cho mình ở đây nhé..."></textarea>
+          <button type="submit" class="btn-primary">Gửi Xác Nhận 💌</button>
+        </form>
+
+        <div class="rsvp-success" id="rsvpSuccess">
+          Cảm ơn bạn đã phản hồi! Hẹn gặp bạn trong ngày kỷ yếu thật rực rỡ nhé ✨
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Lightbox xem ảnh lớn -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Phóng to" />
+  </div>
+
+  <!-- Modal Admin Dashboard riêng tư -->
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-box">
+      <div class="admin-header">
+        <h3 style="font-family:'Playfair Display',serif;">Danh Sách Khách Phản Hồi</h3>
+        <button id="closeAdminBtn" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><b id="statTotal">0</b><span>Tổng phản hồi</span></div>
+        <div class="stat-card"><b id="statYes">0</b><span>Sẽ tham dự</span></div>
+        <div class="stat-card"><b id="statNo">0</b><span>Vắng mặt</span></div>
+      </div>
+      <div id="guestListContainer"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button id="exportCsvBtn" class="btn-outline" style="flex:1;cursor:pointer;">📥 Tải file Excel/CSV</button>
+        <button id="clearDataBtn" class="btn-outline" style="color:#b91c1c;border-color:#fca5a5;cursor:pointer;">Xóa dữ liệu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./images.js"></script>
+  <script>
+    /* =====================================================================
+       1. BẢNG MÀU THIỆP (BẠN CHỈ CẦN ĐỔI MÃ MÀU Ở ĐÂY LÀ TOÀN BỘ WEB ĐỔI THEO)
+       =====================================================================
+       Gợi ý 5 bảng màu có sẵn:
+       - Hồng Phấn Pastel (mặc định): primary: "#d87093", primaryDark: "#b54e71", primaryLight: "#f8d7e3", bgPage: "#fdf2f6", bookCover: "#8c2d4a"
+       - Xanh Dương Thanh Xuân:      primary: "#5b8fb9", primaryDark: "#305f85", primaryLight: "#dbeafe", bgPage: "#f0f7ff", bookCover: "#1e3a5f"
+       - Xanh Bơ Sage Nhẹ Nhàng:     primary: "#6b9080", primaryDark: "#46695a", primaryLight: "#dce8e2", bgPage: "#f3f8f5", bookCover: "#2f4f42"
+       - Be Nâu Vintage:             primary: "#b08968", primaryDark: "#7f5539", primaryLight: "#ede0d4", bgPage: "#faf5f0", bookCover: "#582f0e"
+       - Tím Oải Hương:              primary: "#9d79bc", primaryDark: "#6f4a8e", primaryLight: "#ede4f5", bgPage: "#f8f4fc", bookCover: "#4a2c63"
+    */
+    const THEME = {
+      primary: "#d87093",
+      primaryDark: "#b54e71",
+      primaryLight: "#f8d7e3",
+      bgPage: "#fdf2f6",
+      envelopeBack: "#e695b0",
+      envelopeFlap: "#eda7be",
+      envelopeFront: "#f4bdd0",
+      waxSeal: "#b83b5e",
+      bookCover: "#8c2d4a",
+      bookSpine: "#5e1b30",
+      bookPage: "#fffaf5",
+      textMain: "#3d242c",
+      textMuted: "#7a5863"
+    };
+
+    /* =====================================================================
+       2. CẤU HÌNH NỘI DUNG & ĐƯỜNG DẪN ẢNH TRONG VS CODE
+       Mẹo: Tạo thư mục "images" cùng chỗ với file .html này, bỏ ảnh vào
+       rồi sửa link bên dưới thành "./images/ten-anh.jpg"
+       ===================================================================== */
+    const CONFIG = {
+      // Mật khẩu xem danh sách khách xác nhận (bấm biểu tượng ổ khóa góc phải trên)
+      adminPin: "1234",
+
+      // (Tùy chọn) Dán link Formspree hoặc Google Apps Script Web App để nhận thông báo từ máy bạn bè gửi qua mạng
+      webhookUrl: "",
+
+      // Thông tin của bạn
+      hostName: "Nguyễn Thế Anh",
+      hostClass: "Lớp 12A3 • Niên khóa 2024 - 2027",
+      heroAvatar: IMAGES.heroAvatar,
+
+      // Lời ngỏ trên thiệp
+      openingMessage: "Thanh xuân giống như một cơn mưa rào, dù có ướt át vẫn muốn đắm mình thêm lần nữa. Sự hiện diện của bạn chính là mảnh ghép trọn vẹn nhất trong ngày kỷ yếu của mình!",
+
+      // Ảnh thiệp mời bạn tự design (khuyên dùng ảnh dọc tỉ lệ 3:4)
+      customCardImage: IMAGES.customCardImage,
+
+      // Căn chỉnh vị trí & font chữ tên khách mời đè lên ảnh thiệp tự design
+      guestNameStyle: {
+        topPosition: "52%",         // Vị trí từ trên xuống (ví dụ "48%", "55%", "62%")
+        fontSize: "34px",           // Cỡ chữ tên khách
+        textColor: "#8c2d4a",       // Màu chữ tên khách
+        fontFamily: "'Great Vibes', cursive", // Hoặc "'Dancing Script', cursive", "'Playfair Display', serif"
+        prefixText: "Trân trọng kính mời",    // Để "" nếu ảnh design của bạn đã có sẵn dòng chữ này
+        prefixColor: "#7a5863"
+      },
+
+      // Thông tin sự kiện & Đồng hồ đếm ngược (Định dạng ISO: YYYY-MM-DDTHH:MM:SS)
+      eventDateISO: "2027-01-09T09:00:00",
+      eventDateText: "09:00 • Thứ Bảy, 09/01/2027",
+      eventLocationText: "Trường THPT Vĩnh Bảo",
+      eventDresscodeText: "Hãy đến với một nụ cười thật tươi nhé:v",
+
+      // Lịch trình buổi chụp
+      timeline: [
+        {
+          time: "09:00 - 10:00",
+          title: "Sân trường THPT Vĩnh Bảo",
+          desc: "Số 30 đường Nguyễn Bỉnh Khiêm, Xã Vĩnh Bảo, Hải Phòng"
+        }
+      ],
+
+      // Nội dung 3 trang trong cuốn Sổ Kỷ Yếu (lật 3 lần)
+      yearbook: {
+        coverYear: "YEARBOOK 2026",
+        coverTitle: "THANH XUÂN\nCỦA CHÚNG TA",
+        coverSub: "Kỷ yếu 12",
+        pages: [
+          {
+            image: IMAGES.yearbookPages[0],
+            title: "Những Ngày Tháng Rực Rỡ",
+            text: "Ba năm cấp ba trôi qua nhanh như một cái chớp mắt, để lại biết bao tiếng cười dưới tán phượng."
+          },
+          {
+            image: IMAGES.yearbookPages[1],
+            title: "Cảm Ơn Vì Đã Đồng Hành",
+            text: "Cảm ơn bạn đã luôn bên cạnh, cùng học tập, cùng vui buồn trong suốt quãng thời gian đẹp nhất."
+          },
+          {
+            image: IMAGES.yearbookPages[2],
+            title: "Hẹn Nhau Ngày Tốt Nghiệp",
+            text: "Hãy đến chung vui và lưu lại cùng mình những bức hình thật đẹp nhé!"
+          }
+        ]
+      },
+
+      // 4 tấm ảnh Polaroid trên bàn lưu niệm xung quanh phong thư
+      deskPhotos: [
+        { image: IMAGES.deskPhotos[0], caption: "Thanh xuân" },
+        { image: IMAGES.deskPhotos[1], caption: "Nụ cười" },
+        { image: IMAGES.deskPhotos[2], caption: "Bạn bè" },
+        { image: IMAGES.deskPhotos[3], caption: "Kỷ niệm" }
+      ],
+
+      // Album 8 ảnh kỷ niệm ở cuối thiệp
+      galleryPhotos: IMAGES.galleryPhotos,
+
+      // Bản đồ & Liên hệ
+      mapEmbedUrl: "https://maps.google.com/maps?q=Tr%C6%B0%E1%BB%9Dng%20THPT%20V%C4%A9nh%20B%E1%BA%A3o,%20S%E1%BB%91%2030%20Nguy%E1%BB%85n%20B%E1%BB%89nh%20Khi%C3%AAm,%20V%C4%A9nh%20B%E1%BA%A3o,%20H%E1%BA%A3i%20Ph%C3%B2ng&t=&z=16&ie=UTF8&iwloc=&output=embed",
+      phoneNumber: "0867795916",
+      socialLink: "https://zalo.me/0867795916"
+    };
+
+    /* ==================== ÁP DỤNG BẢNG MÀU THEME ==================== */
+    function applyTheme() {
+      const r = document.documentElement.style;
+      r.setProperty('--primary', THEME.primary);
+      r.setProperty('--primary-dark', THEME.primaryDark);
+      r.setProperty('--primary-light', THEME.primaryLight);
+      r.setProperty('--bg-page', THEME.bgPage);
+      r.setProperty('--envelope-back', THEME.envelopeBack);
+      r.setProperty('--envelope-flap', THEME.envelopeFlap);
+      r.setProperty('--envelope-front', THEME.envelopeFront);
+      r.setProperty('--wax-seal', THEME.waxSeal);
+      r.setProperty('--book-cover', THEME.bookCover);
+      r.setProperty('--book-spine', THEME.bookSpine);
+      r.setProperty('--book-page', THEME.bookPage);
+      r.setProperty('--text-main', THEME.textMain);
+      r.setProperty('--text-muted', THEME.textMuted);
+    }
+    applyTheme();
+
+    /* ==================== KHỞI TẠO DỮ LIỆU GIAO DIỆN ==================== */
+    let currentGuestName = "Bạn thân mến";
+
+    function initContent() {
+      // Sổ kỷ yếu
+      document.getElementById("coverYear").textContent = CONFIG.yearbook.coverYear;
+      document.getElementById("coverTitle").innerHTML = CONFIG.yearbook.coverTitle.replace(/\n/g, "<br/>");
+      document.getElementById("coverSub").textContent = CONFIG.yearbook.coverSub;
+
+      CONFIG.yearbook.pages.forEach((p, idx) => {
+        const n = idx + 1;
+        document.getElementById(`bookImg${n}`).src = p.image;
+        document.getElementById(`bookTitle${n}`).textContent = p.title;
+        document.getElementById(`bookText${n}`).textContent = p.text;
+      });
+
+      // Bàn lưu niệm
+      CONFIG.deskPhotos.forEach((d, idx) => {
+        const n = idx + 1;
+        document.getElementById(`deskImg${n}`).src = d.image;
+        document.getElementById(`deskCap${n}`).textContent = d.caption;
+      });
+      document.getElementById("previewAvatar").src = CONFIG.heroAvatar;
+
+      // Thiệp mời chính
+      document.getElementById("heroAvatarImg").src = CONFIG.heroAvatar;
+      document.getElementById("hostNameDisplay").textContent = CONFIG.hostName;
+      document.getElementById("hostClassDisplay").textContent = CONFIG.hostClass;
+      document.getElementById("invOpeningMessage").textContent = CONFIG.openingMessage;
+
+      // Ảnh thiệp tự design & căn chỉnh tên
+      document.getElementById("customCardImg").src = CONFIG.customCardImage;
+      const overlayBox = document.getElementById("overlayGuestBox");
+      const overlayPrefix = document.getElementById("overlayPrefix");
+      const overlayName = document.getElementById("overlayGuestName");
+      overlayBox.style.top = CONFIG.guestNameStyle.topPosition;
+      overlayPrefix.textContent = CONFIG.guestNameStyle.prefixText;
+      overlayPrefix.style.color = CONFIG.guestNameStyle.prefixColor;
+      overlayName.style.fontSize = CONFIG.guestNameStyle.fontSize;
+      overlayName.style.color = CONFIG.guestNameStyle.textColor;
+      overlayName.style.fontFamily = CONFIG.guestNameStyle.fontFamily;
+
+      // Thời gian & địa điểm
+      document.getElementById("eventDateText").textContent = CONFIG.eventDateText;
+      document.getElementById("eventLocationText").textContent = CONFIG.eventLocationText;
+      document.getElementById("eventDresscodeText").textContent = CONFIG.eventDresscodeText;
+
+      // Timeline
+      const tlContainer = document.getElementById("timelineContainer");
+      tlContainer.innerHTML = CONFIG.timeline.map(item => `
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">${item.time}</div>
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-desc">${item.desc}</div>
+        </div>
+      `).join("");
+
+      // Album 8 ảnh
+      const galGrid = document.getElementById("galleryGrid");
+      galGrid.innerHTML = CONFIG.galleryPhotos.map(src => `
+        <div class="gallery-item" onclick="openLightbox('${src}')">
+          <img src="${src}" alt="Kỷ niệm" loading="lazy" />
+        </div>
+      `).join("");
+
+      // Bản đồ & Liên hệ
+      document.getElementById("googleMapFrame").src = CONFIG.mapEmbedUrl;
+      document.getElementById("phoneLink").href = `tel:${CONFIG.phoneNumber}`;
+      document.getElementById("zaloOrFbLink").href = CONFIG.socialLink;
+    }
+    initContent();
+
+    /* ==================== NHẠC HỘP NHẠC NHẸ NHÀNG (WEB AUDIO) ==================== */
+    let audioCtx = null;
+    let musicInterval = null;
+    let isMusicPlaying = false;
+
+    function playMusicBoxNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.85);
+    }
+
+    function startMusic() {
+      if (isMusicPlaying) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 493.88, 587.33, 783.99, 659.25];
+        let step = 0;
+        isMusicPlaying = true;
+        const btn = document.getElementById("musicBtn");
+        btn.classList.add("visible", "playing");
+        musicInterval = setInterval(() => {
+          if (!isMusicPlaying) return;
+          playMusicBoxNote(notes[step % notes.length]);
+          step++;
+        }, 720);
+      } catch (e) {}
+    }
+
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      const btn = document.getElementById("musicBtn");
+      if (isMusicPlaying) {
+        isMusicPlaying = false;
+        btn.classList.remove("playing");
+        btn.textContent = "🔇";
+      } else {
+        isMusicPlaying = true;
+        btn.classList.add("playing");
+        btn.textContent = "🎵";
+      }
+    });
+
+    /* ==================== CHUYỂN MÀN 1 -> MÀN 2 (SỔ LẬT 3 LẦN) ==================== */
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const raw = document.getElementById("guestNameInput").value.trim();
+      currentGuestName = raw || "Bạn thân mến";
+
+      // Cập nhật tên khách vào tất cả vị trí
+      document.getElementById("previewGuestName").textContent = currentGuestName;
+      document.getElementById("invGuestName").textContent = currentGuestName;
+      document.getElementById("overlayGuestName").textContent = currentGuestName;
+      document.getElementById("sparkleGreeting").textContent = `Dành tặng ${currentGuestName}...`;
+
+      startMusic();
+
+      // Hiệu ứng chuyển tiếp lấp lánh
+      const trans = document.getElementById("sparkleTransition");
+      trans.classList.add("show");
+      setTimeout(() => {
+        switchScreen("screenBook");
+        trans.classList.remove("show");
+      }, 1250);
+    });
+
+    document.getElementById("guestNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("startBtn").click();
+    });
+
+    /* Logic lật sổ đúng 3 lần rồi đóng sổ lại */
+    let flipStep = 0; // 0: đang đóng bìa -> 1: lật bìa (xem trang 1) -> 2: lật trang 1 (xem trang 2) -> 3: lật trang 2 (xem trang 3) -> 4: gập sổ chuyển sang phong thư
+    let isFlipping = false;
+
+    const yearbookEl = document.getElementById("yearbook");
+    const bookHintEl = document.getElementById("bookHint");
+
+    function handleBookFlip() {
+      if (isFlipping) return;
+      isFlipping = true;
+      setTimeout(() => { isFlipping = false; }, 650);
+
+      flipStep++;
+      const leaf0 = document.getElementById("leaf0");
+      const leaf1 = document.getElementById("leaf1");
+      const leaf2 = document.getElementById("leaf2");
+      const page3 = document.getElementById("page3Content");
+
+      if (flipStep === 1) {
+        // Lần lật 1: Mở bìa trước -> lộ trang 1
+        leaf0.classList.add("flipped");
+        setTimeout(() => { leaf0.style.zIndex = 1; }, 550);
+        leaf1.classList.add("active-view");
+        bookHintEl.textContent = "Chạm để lật trang tiếp theo (2/3)";
+      } else if (flipStep === 2) {
+        // Lần lật 2: Lật trang 1 -> lộ trang 2
+        leaf1.classList.remove("active-view");
+        leaf1.classList.add("flipped");
+        setTimeout(() => { leaf1.style.zIndex = 2; }, 550);
+        leaf2.classList.add("active-view");
+        bookHintEl.textContent = "Chạm để lật trang cuối (3/3)";
+      } else if (flipStep === 3) {
+        // Lần lật 3: Lật trang 2 -> lộ trang 3
+        leaf2.classList.remove("active-view");
+        leaf2.classList.add("flipped");
+        setTimeout(() => { leaf2.style.zIndex = 3; }, 550);
+        page3.classList.add("active-view");
+        bookHintEl.textContent = "Chạm lần nữa để gập sổ & mở thư 💌";
+      } else if (flipStep === 4) {
+        // Đóng gập toàn bộ sổ lại rồi chuyển sang bàn lưu niệm & phong thư
+        bookHintEl.textContent = "Đang gập cuốn sổ kỷ niệm...";
+        page3.classList.remove("active-view");
+        leaf2.style.zIndex = 4;
+        leaf2.classList.remove("flipped");
+        setTimeout(() => {
+          leaf1.style.zIndex = 5;
+          leaf1.classList.remove("flipped");
+        }, 220);
+        setTimeout(() => {
+          leaf0.style.zIndex = 6;
+          leaf0.classList.remove("flipped");
+        }, 440);
+        setTimeout(() => {
+          switchScreen("screenDesk");
+        }, 1650);
+      }
+    }
+
+    yearbookEl.addEventListener("click", handleBookFlip);
+
+    /* ==================== MÀN 3 -> MÀN 4: MỞ PHONG THƯ CHẬM RÃI NHƯ VIDEO ==================== */
+    let envelopeOpened = false;
+    const envelopeContainer = document.getElementById("envelopeContainer");
+    const envelopeWrapper = document.getElementById("envelopeWrapper");
+    const envelopeHint = document.getElementById("envelopeHint");
+
+    envelopeContainer.addEventListener("click", () => {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      envelopeHint.style.opacity = "0";
+
+      // Nhịp 1 & 2: Mở dấu sáp, lật nắp thư chậm (1.55s) và kéo thiệp trượt lên từ từ (1.85s)
+      envelopeWrapper.classList.add("open");
+
+      // Nhịp 3: Sau 2.85s khi thiệp đã trượt lên rõ nét, zoom nhẹ & tan sang trang thiệp dọc lấp lánh
+      setTimeout(() => {
+        envelopeContainer.classList.add("zoom-out");
+      }, 2850);
+
+      setTimeout(() => {
+        document.getElementById("screenDesk").classList.remove("active");
+        document.getElementById("screenInvitation").classList.add("active");
+        window.scrollTo({ top: 0, behavior: "instant" });
+        initSparkles();
+      }, 4100);
+    });
+
+    /* ==================== HIỆU ỨNG SAO VÀNG LẤP LÁNH RƠI NHẸ ==================== */
+    function initSparkles() {
+      const canvas = document.getElementById("sparkleCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.6 + 1.2,
+        speedY: Math.random() * 0.65 + 0.25,
+        speedX: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.6 + 0.3,
+        twinkle: Math.random() * 0.03 + 0.01
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.alpha += p.twinkle;
+          if (p.alpha > 0.95 || p.alpha < 0.2) p.twinkle *= -1;
+          if (p.y > h) { p.y = -10; p.x = Math.random() * w; }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = "rgba(255, 215, 0, 0.8)";
+          ctx.fill();
+          ctx.restore();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ==================== ĐỒNG HỒ ĐẾM NGƯỢC ==================== */
+    function updateCountdown() {
+      const target = new Date(CONFIG.eventDateISO).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / 1000 / 60) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cdDays").textContent = String(d).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(s).padStart(2, "0");
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    /* ==================== LIGHTBOX PHÓNG TO ẢNH ==================== */
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    document.getElementById("lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox").classList.remove("open");
+    });
+
+    /* ==================== LƯU & XEM DANH SÁCH XÁC NHẬN RIÊNG TƯ ==================== */
+    const STORAGE_KEY = "ky_yeu_rsvp_list_v1";
+
+    function getGuests() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.querySelector('input[name="attend"]:checked').value;
+      const wish = document.getElementById("rsvpWish").value.trim();
+      const time = new Date().toLocaleString("vi-VN");
+
+      const entry = { name: currentGuestName, status, wish, time };
+      const list = getGuests();
+      list.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+      if (CONFIG.webhookUrl) {
+        try {
+          fetch(CONFIG.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry)
+          });
+        } catch (err) {}
+      }
+
+      document.getElementById("rsvpSuccess").style.display = "block";
+    });
+
+    function renderAdminList() {
+      const list = getGuests();
+      const yesCount = list.filter(i => i.status === "Tham dự").length;
+      const noCount = list.length - yesCount;
+
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("statYes").textContent = yesCount;
+      document.getElementById("statNo").textContent = noCount;
+
+      const container = document.getElementById("guestListContainer");
+      if (!list.length) {
+        container.innerHTML = `<p style="text-align:center;color:#888;padding:20px 0;">Chưa có khách nào phản hồi.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="guest-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <b>${item.name}</b>
+            <span class="${item.status === 'Tham dự' ? 'badge-yes' : 'badge-no'}">${item.status}</span>
+          </div>
+          ${item.wish ? `<div style="color:#444;margin-bottom:4px;">"${item.wish}"</div>` : ""}
+          <div style="font-size:11px;color:#999;">🕒 ${item.time}</div>
+        </div>
+      `).join("");
+    }
+
+    function openAdminDashboard() {
+      const pin = prompt("Nhập mã PIN riêng tư của bạn:");
+      if (pin === CONFIG.adminPin) {
+        renderAdminList();
+        document.getElementById("adminModal").classList.add("open");
+      } else if (pin !== null) {
+        alert("Sai mã PIN!");
+      }
+    }
+
+    document.getElementById("adminBtn").addEventListener("click", openAdminDashboard);
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminModal").classList.remove("open");
+    });
+
+    if (new URLSearchParams(window.location.search).get("admin") === "true") {
+      setTimeout(openAdminDashboard, 400);
+    }
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const list = getGuests();
+      const csvRows = ["﻿Tên khách,Trạng thái,Lời chúc,Thời gian"];
+      list.forEach(r => {
+        csvRows.push(`"${r.name.replace(/"/g, '""')}","${r.status}","${(r.wish || "").replace(/"/g, '""')}","${r.time}"`);
+      });
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "danh-sach-khach-ky-yeu.csv";
+      a.click();
+    });
+
+    document.getElementById("clearDataBtn").addEventListener("click", () => {
+      if (confirm("Bạn có chắc muốn xóa toàn bộ danh sách phản hồi trên trình duyệt này?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderAdminList();
+      }
+    });
+  </script>
+</body>
+</html>
