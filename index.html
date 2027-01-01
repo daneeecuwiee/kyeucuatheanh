@@ -1100,6 +1100,68 @@
       font-size: 11px;
       font-weight: 600;
     }
+    .badge-visit {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rsvp-error {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid #fecaca;
+    }
+    .admin-notice {
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .admin-notice.online {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .admin-tab {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary-light);
+      background: #fff;
+      color: var(--text-muted);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .admin-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
   </style>
 </head>
 <body>
@@ -1323,11 +1385,14 @@
           </div>
 
           <textarea id="rsvpWish" class="rsvp-textarea" placeholder="Gửi đôi lời chúc hoặc nhắn nhủ cho mình ở đây nhé..."></textarea>
-          <button type="submit" class="btn-primary">Gửi Xác Nhận 💌</button>
+          <button type="submit" id="rsvpSubmitBtn" class="btn-primary">Gửi Xác Nhận 💌</button>
         </form>
 
         <div class="rsvp-success" id="rsvpSuccess">
           Cảm ơn bạn đã phản hồi! Hẹn gặp bạn trong ngày kỷ yếu thật rực rỡ nhé ✨
+        </div>
+        <div class="rsvp-error" id="rsvpError">
+          Chưa gửi được xác nhận qua mạng. Bạn thử bấm gửi lại giúp mình nhé!
         </div>
       </div>
     </div>
@@ -1345,15 +1410,22 @@
         <h3 style="font-family:'Playfair Display',serif;">Danh Sách Khách Phản Hồi</h3>
         <button id="closeAdminBtn" style="border:none;background:none;font-size:20px;cursor:pointer;">✕</button>
       </div>
-      <div class="stat-row">
-        <div class="stat-card"><b id="statTotal">0</b><span>Tổng phản hồi</span></div>
-        <div class="stat-card"><b id="statYes">0</b><span>Sẽ tham dự</span></div>
+      <div class="admin-notice" id="adminNotice" style="display:none;"></div>
+      <div class="stat-row" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stat-card"><b id="statTotal">0</b><span>Xác nhận</span></div>
+        <div class="stat-card"><b id="statYes">0</b><span>Tham dự</span></div>
         <div class="stat-card"><b id="statNo">0</b><span>Vắng mặt</span></div>
+        <div class="stat-card"><b id="statVisits">0</b><span>Lượt vào</span></div>
+      </div>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="tabRsvp">✅ Xác nhận</button>
+        <button type="button" class="admin-tab" id="tabVisits">👀 Lượt vào web</button>
       </div>
       <div id="guestListContainer"></div>
-      <div style="margin-top:14px;display:flex;gap:8px;">
-        <button id="exportCsvBtn" class="btn-outline" style="flex:1;cursor:pointer;">📥 Tải file Excel/CSV</button>
-        <button id="clearDataBtn" class="btn-outline" style="color:#b91c1c;border-color:#fca5a5;cursor:pointer;">Xóa dữ liệu</button>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="refreshAdminBtn" class="btn-outline" style="cursor:pointer;">🔄 Làm mới</button>
+        <button type="button" id="exportCsvBtn" class="btn-outline" style="flex:1;cursor:pointer;">📥 Tải file Excel/CSV</button>
+        <button type="button" id="clearDataBtn" class="btn-outline" style="color:#b91c1c;border-color:#fca5a5;cursor:pointer;">Xóa dữ liệu</button>
       </div>
     </div>
   </div>
@@ -1392,11 +1464,11 @@
        rồi sửa link bên dưới thành "./images/ten-anh.jpg"
        ===================================================================== */
     const CONFIG = {
-      // Mật khẩu xem danh sách khách xác nhận (bấm biểu tượng ổ khóa góc phải trên)
+      // Mã PIN dự phòng khi CHƯA dán webhookUrl (sau khi dán webhookUrl thì PIN kiểm tra ở file Code.gs trên Google Sheet)
       adminPin: "1234",
 
-      // (Tùy chọn) Dán link Formspree hoặc Google Apps Script Web App để nhận thông báo từ máy bạn bè gửi qua mạng
-      webhookUrl: "",
+      // Link Google Apps Script Web App đã kết nối với Google Sheet của bạn
+      webhookUrl: "https://script.google.com/macros/s/AKfycbzR0Umi93jwmtuDB_2zCgG9Wodsk-amfevxtnY03pHRDcahHVOWQvDTekv_yZ6uCxJq/exec",
 
       // Thông tin của bạn
       hostName: "Nguyễn Thế Anh",
@@ -1636,6 +1708,7 @@
       document.getElementById("sparkleGreeting").textContent = `Dành tặng ${currentGuestName}...`;
 
       startMusic();
+      trackVisit(currentGuestName, "Nhập tên mở sổ");
 
       // Hiệu ứng chuyển tiếp lấp lánh
       const trans = document.getElementById("sparkleTransition");
@@ -1734,6 +1807,7 @@
         document.getElementById("screenInvitation").classList.add("active");
         window.scrollTo({ top: 0, behavior: "instant" });
         initSparkles();
+        trackVisit(currentGuestName, "Đã mở thiệp chính");
       }, 4100);
     });
 
@@ -1810,75 +1884,275 @@
       document.getElementById("lightbox").classList.remove("open");
     });
 
-    /* ==================== LƯU & XEM DANH SÁCH XÁC NHẬN RIÊNG TƯ ==================== */
+    /* ==================== LƯU, GHI NHẬN LƯỢT VÀO & XEM DANH SÁCH ONLINE ==================== */
     const STORAGE_KEY = "ky_yeu_rsvp_list_v1";
+    const VISIT_STORAGE_KEY = "ky_yeu_visit_list_v1";
+    const SESSION_SENT_KEY = "ky_yeu_sent_stages_v1";
 
-    function getGuests() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const invitedNameFromUrl = (urlParams.get("ten") || urlParams.get("name") || "").trim();
+    const linkSource = invitedNameFromUrl ? `Link riêng (${invitedNameFromUrl})` : "Link chung";
+
+    let activeAdminTab = "rsvp";
+    let currentAdminPin = "";
+    let onlineRsvps = [];
+    let onlineVisits = [];
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getDeviceInfo() {
+      const ua = navigator.userAgent || "";
+      let os = "Máy tính";
+      if (/iPhone/i.test(ua)) os = "iPhone";
+      else if (/iPad/i.test(ua)) os = "iPad";
+      else if (/Android/i.test(ua)) os = "Android";
+
+      let app = "";
+      if (/Zalo/i.test(ua)) app = " (Zalo)";
+      else if (/FBAN|FBAV|Messenger/i.test(ua)) app = " (Messenger/FB)";
+      else if (/Instagram/i.test(ua)) app = " (Instagram)";
+      else if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) app = " (Safari)";
+      else if (/Chrome|CriOS/i.test(ua)) app = " (Chrome)";
+      return os + app;
+    }
+
+    function getLocalList(key) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return JSON.parse(localStorage.getItem(key) || "[]");
       } catch (e) {
         return [];
       }
     }
 
+    function saveLocalList(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function wasStageSent(stageKey) {
+      try {
+        const sent = JSON.parse(sessionStorage.getItem(SESSION_SENT_KEY) || "[]");
+        return sent.includes(stageKey);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function markStageSent(stageKey) {
+      try {
+        const sent = JSON.parse(sessionStorage.getItem(SESSION_SENT_KEY) || "[]");
+        if (!sent.includes(stageKey)) {
+          sent.push(stageKey);
+          sessionStorage.setItem(SESSION_SENT_KEY, JSON.stringify(sent));
+        }
+      } catch (e) {}
+    }
+
+    async function sendToBackend(payload) {
+      if (!CONFIG.webhookUrl) return { ok: true, localOnly: true };
+      // Dùng text/plain để tránh lỗi CORS preflight với Google Apps Script
+      const res = await fetch(CONFIG.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow"
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json().catch(() => ({ ok: true }));
+      if (data && data.ok === false) {
+        throw new Error(data.error || "Backend trả về lỗi");
+      }
+      return data;
+    }
+
+    function trackVisit(name, stage) {
+      const cleanName = (name || "Khách chưa nhập tên").trim();
+      const stageKey = `${cleanName}__${stage}`;
+      if (wasStageSent(stageKey)) return;
+      markStageSent(stageKey);
+
+      const entry = {
+        type: "visit",
+        name: cleanName,
+        stage,
+        time: new Date().toLocaleString("vi-VN"),
+        device: getDeviceInfo(),
+        source: linkSource
+      };
+
+      const visits = getLocalList(VISIT_STORAGE_KEY);
+      visits.unshift(entry);
+      saveLocalList(VISIT_STORAGE_KEY, visits.slice(0, 200));
+
+      if (CONFIG.webhookUrl) {
+        sendToBackend(entry).catch(() => {});
+      }
+    }
+
+    // Nếu gửi link riêng dạng ?ten=Minh thì tự điền tên & ghi nhận lượt mở link ngay
+    if (invitedNameFromUrl) {
+      const inputEl = document.getElementById("guestNameInput");
+      inputEl.value = invitedNameFromUrl;
+      currentGuestName = invitedNameFromUrl;
+      trackVisit(invitedNameFromUrl, "Mở link riêng");
+    }
+
     document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("rsvpSubmitBtn");
+      const successBox = document.getElementById("rsvpSuccess");
+      const errorBox = document.getElementById("rsvpError");
+
       const status = document.querySelector('input[name="attend"]:checked').value;
       const wish = document.getElementById("rsvpWish").value.trim();
       const time = new Date().toLocaleString("vi-VN");
 
-      const entry = { name: currentGuestName, status, wish, time };
-      const list = getGuests();
+      const entry = {
+        type: "rsvp",
+        name: currentGuestName,
+        status,
+        wish,
+        time,
+        device: getDeviceInfo(),
+        source: linkSource
+      };
+
+      successBox.style.display = "none";
+      errorBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Đang gửi xác nhận... ⏳";
+
+      // Luôn lưu bản dự phòng trên máy khách
+      const list = getLocalList(STORAGE_KEY);
       list.unshift(entry);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      saveLocalList(STORAGE_KEY, list);
 
-      if (CONFIG.webhookUrl) {
-        try {
-          fetch(CONFIG.webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
-          });
-        } catch (err) {}
+      try {
+        await sendToBackend(entry);
+        successBox.style.display = "block";
+        successBox.textContent = CONFIG.webhookUrl
+          ? "Đã gửi xác nhận thành công! Hẹn gặp bạn trong ngày kỷ yếu thật rực rỡ nhé ✨"
+          : "Đã ghi nhận phản hồi trên thiết bị này. (Chủ thiệp cần gắn link Google Apps Script để nhận qua mạng.)";
+        btn.textContent = "Cập nhật xác nhận 💌";
+      } catch (err) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "Chưa gửi được xác nhận qua mạng. Bạn kiểm tra mạng và thử bấm gửi lại, hoặc nhắn Zalo giúp mình nhé!";
+        btn.textContent = "Thử gửi lại 💌";
+      } finally {
+        btn.disabled = false;
       }
-
-      document.getElementById("rsvpSuccess").style.display = "block";
     });
 
-    function renderAdminList() {
-      const list = getGuests();
-      const yesCount = list.filter(i => i.status === "Tham dự").length;
-      const noCount = list.length - yesCount;
+    function getActiveData() {
+      if (CONFIG.webhookUrl) {
+        return { rsvps: onlineRsvps, visits: onlineVisits };
+      }
+      return {
+        rsvps: getLocalList(STORAGE_KEY),
+        visits: getLocalList(VISIT_STORAGE_KEY)
+      };
+    }
 
-      document.getElementById("statTotal").textContent = list.length;
+    function renderAdminList() {
+      const { rsvps, visits } = getActiveData();
+      const yesCount = rsvps.filter(i => i.status === "Tham dự").length;
+      const noCount = rsvps.length - yesCount;
+
+      document.getElementById("statTotal").textContent = rsvps.length;
       document.getElementById("statYes").textContent = yesCount;
       document.getElementById("statNo").textContent = noCount;
+      document.getElementById("statVisits").textContent = visits.length;
+
+      const notice = document.getElementById("adminNotice");
+      notice.style.display = "block";
+      if (CONFIG.webhookUrl) {
+        notice.className = "admin-notice online";
+        notice.textContent = "🟢 Đang xem dữ liệu online trực tiếp từ Google Sheets.";
+      } else {
+        notice.className = "admin-notice";
+        notice.textContent = "🟡 Chưa dán link webhookUrl (Google Apps Script) — đang hiện dữ liệu tạm trên trình duyệt này.";
+      }
+
+      document.getElementById("tabRsvp").classList.toggle("active", activeAdminTab === "rsvp");
+      document.getElementById("tabVisits").classList.toggle("active", activeAdminTab === "visits");
 
       const container = document.getElementById("guestListContainer");
-      if (!list.length) {
-        container.innerHTML = `<p style="text-align:center;color:#888;padding:20px 0;">Chưa có khách nào phản hồi.</p>`;
+      if (activeAdminTab === "rsvp") {
+        if (!rsvps.length) {
+          container.innerHTML = `<p style="text-align:center;color:#888;padding:20px 0;">Chưa có khách nào xác nhận.</p>`;
+          return;
+        }
+        container.innerHTML = rsvps.map(item => `
+          <div class="guest-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <b>${escapeHtml(item.name)}</b>
+              <span class="${item.status === 'Tham dự' ? 'badge-yes' : 'badge-no'}">${escapeHtml(item.status)}</span>
+            </div>
+            ${item.wish ? `<div style="color:#444;margin-bottom:4px;">"${escapeHtml(item.wish)}"</div>` : ""}
+            <div style="font-size:11px;color:#999;">🕒 ${escapeHtml(item.time)}${item.device ? ` • ${escapeHtml(item.device)}` : ""}${item.source ? ` • ${escapeHtml(item.source)}` : ""}</div>
+          </div>
+        `).join("");
+      } else {
+        if (!visits.length) {
+          container.innerHTML = `<p style="text-align:center;color:#888;padding:20px 0;">Chưa có lượt vào web nào.</p>`;
+          return;
+        }
+        container.innerHTML = visits.map(item => `
+          <div class="guest-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <b>${escapeHtml(item.name)}</b>
+              <span class="badge-visit">${escapeHtml(item.stage || "Đã vào web")}</span>
+            </div>
+            <div style="font-size:11px;color:#999;">🕒 ${escapeHtml(item.time)}${item.device ? ` • ${escapeHtml(item.device)}` : ""}${item.source ? ` • ${escapeHtml(item.source)}` : ""}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function fetchOnlineAdminData(pin) {
+      const url = `${CONFIG.webhookUrl}?action=list&pin=${encodeURIComponent(pin)}`;
+      const res = await fetch(url, { redirect: "follow" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || "Sai mã PIN!");
+      }
+      onlineRsvps = Array.isArray(data.rsvps) ? data.rsvps : [];
+      onlineVisits = Array.isArray(data.visits) ? data.visits : [];
+      return data;
+    }
+
+    async function openAdminDashboard() {
+      const pin = prompt("Nhập mã PIN riêng tư của bạn:");
+      if (pin === null) return;
+
+      if (!CONFIG.webhookUrl) {
+        if (pin === CONFIG.adminPin) {
+          renderAdminList();
+          document.getElementById("adminModal").classList.add("open");
+        } else {
+          alert("Sai mã PIN!");
+        }
         return;
       }
 
-      container.innerHTML = list.map(item => `
-        <div class="guest-row">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <b>${item.name}</b>
-            <span class="${item.status === 'Tham dự' ? 'badge-yes' : 'badge-no'}">${item.status}</span>
-          </div>
-          ${item.wish ? `<div style="color:#444;margin-bottom:4px;">"${item.wish}"</div>` : ""}
-          <div style="font-size:11px;color:#999;">🕒 ${item.time}</div>
-        </div>
-      `).join("");
-    }
-
-    function openAdminDashboard() {
-      const pin = prompt("Nhập mã PIN riêng tư của bạn:");
-      if (pin === CONFIG.adminPin) {
+      try {
+        await fetchOnlineAdminData(pin);
+        currentAdminPin = pin;
         renderAdminList();
         document.getElementById("adminModal").classList.add("open");
-      } else if (pin !== null) {
-        alert("Sai mã PIN!");
+      } catch (err) {
+        alert(err.message || "Không tải được dữ liệu online. Kiểm tra lại webhookUrl và quyền truy cập Anyone!");
       }
     }
 
@@ -1887,27 +2161,78 @@
       document.getElementById("adminModal").classList.remove("open");
     });
 
-    if (new URLSearchParams(window.location.search).get("admin") === "true") {
+    document.getElementById("tabRsvp").addEventListener("click", () => {
+      activeAdminTab = "rsvp";
+      renderAdminList();
+    });
+    document.getElementById("tabVisits").addEventListener("click", () => {
+      activeAdminTab = "visits";
+      renderAdminList();
+    });
+
+    document.getElementById("refreshAdminBtn").addEventListener("click", async () => {
+      if (!CONFIG.webhookUrl) {
+        renderAdminList();
+        return;
+      }
+      const btn = document.getElementById("refreshAdminBtn");
+      btn.textContent = "Đang tải...";
+      btn.disabled = true;
+      try {
+        await fetchOnlineAdminData(currentAdminPin);
+        renderAdminList();
+      } catch (err) {
+        alert("Lỗi làm mới dữ liệu: " + (err.message || err));
+      } finally {
+        btn.textContent = "🔄 Làm mới";
+        btn.disabled = false;
+      }
+    });
+
+    if (urlParams.get("admin") === "true") {
       setTimeout(openAdminDashboard, 400);
     }
 
+    function csvCell(val) {
+      return `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+    }
+
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const list = getGuests();
-      const csvRows = ["﻿Tên khách,Trạng thái,Lời chúc,Thời gian"];
-      list.forEach(r => {
-        csvRows.push(`"${r.name.replace(/"/g, '""')}","${r.status}","${(r.wish || "").replace(/"/g, '""')}","${r.time}"`);
-      });
+      const { rsvps, visits } = getActiveData();
+      let csvRows = [];
+      let filename = "";
+
+      if (activeAdminTab === "rsvp") {
+        csvRows = ["\uFEFFTên khách,Trạng thái,Lời chúc,Thời gian,Thiết bị,Nguồn link"];
+        rsvps.forEach(r => {
+          csvRows.push([r.name, r.status, r.wish, r.time, r.device, r.source].map(csvCell).join(","));
+        });
+        filename = "danh-sach-xac-nhan-ky-yeu.csv";
+      } else {
+        csvRows = ["\uFEFFTên khách,Hành động,Thời gian,Thiết bị,Nguồn link"];
+        visits.forEach(v => {
+          csvRows.push([v.name, v.stage, v.time, v.device, v.source].map(csvCell).join(","));
+        });
+        filename = "luot-vao-web-ky-yeu.csv";
+      }
+
       const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "danh-sach-khach-ky-yeu.csv";
+      a.download = filename;
       a.click();
+      URL.revokeObjectURL(url);
     });
 
     document.getElementById("clearDataBtn").addEventListener("click", () => {
+      if (CONFIG.webhookUrl) {
+        alert("Đang dùng dữ liệu online trên Google Sheets. Để xóa dòng nào, bạn mở trực tiếp file Google Sheet của mình và xóa cho an toàn nhé!");
+        return;
+      }
       if (confirm("Bạn có chắc muốn xóa toàn bộ danh sách phản hồi trên trình duyệt này?")) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(VISIT_STORAGE_KEY);
         renderAdminList();
       }
     });
